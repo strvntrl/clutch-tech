@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { roleLabel } from "@/lib/roles";
+import { useConfirm } from "./ConfirmDialog";
 
 interface Props {
   fullName: string;
@@ -10,8 +11,17 @@ interface Props {
 
 export default function UserBar({ fullName, role }: Props) {
   const router = useRouter();
+  const { confirm, dialog } = useConfirm();
 
   async function handleLogout() {
+    const ok = await confirm({
+      title: "Keluar dari akun?",
+      message: `${fullName}, kamu akan keluar dari sesi ini. Untuk membuka area PMC lagi, kamu perlu login ulang.`,
+      confirmText: "Ya, logout",
+      cancelText: "Batal",
+      tone: "danger",
+    });
+    if (!ok) return;
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
@@ -34,6 +44,7 @@ export default function UserBar({ fullName, role }: Props) {
       >
         Logout
       </button>
+      {dialog}
     </div>
   );
 }

@@ -1,0 +1,179 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(7, 42, 99, 0.55);
+  backdrop-filter: blur(2px);
+  animation: fadeIn 0.15s ease-out;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  border-radius: 14px;
+  border-top: 5px solid var(--ct-blue-600);
+  background: #fff;
+  color: #14213a;
+  box-shadow: 0 24px 60px rgba(3, 20, 60, 0.45);
+  animation: popIn 0.18s ease-out;
+}
+
+.danger {
+  border-top-color: var(--ct-red-600);
+}
+
+.body {
+  display: flex;
+  gap: 14px;
+  padding: 22px 22px 18px;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ct-blue-100);
+  color: var(--ct-blue-600);
+}
+
+.danger .icon {
+  background: var(--ct-red-100);
+  color: var(--ct-red-600);
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  margin: 2px 0 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--ct-blue-800);
+}
+
+.danger .title {
+  color: var(--ct-red-700);
+}
+
+.message {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #566277;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px 20px;
+}
+
+.cancel,
+.confirm {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.cancel {
+  border: 1.5px solid #c4cedb;
+  background: #fff;
+  color: var(--ct-blue-800);
+}
+
+.cancel:hover {
+  border-color: var(--ct-blue-600);
+  background: var(--ct-blue-100);
+}
+
+.confirm {
+  border: 1.5px solid var(--ct-blue-600);
+  background: var(--ct-blue-600);
+  color: #fff;
+}
+
+.confirm:hover {
+  border-color: var(--ct-blue-800);
+  background: var(--ct-blue-800);
+}
+
+.danger .confirm {
+  border-color: var(--ct-red-600);
+  background: var(--ct-red-600);
+}
+
+.danger .confirm:hover {
+  border-color: var(--ct-red-700);
+  background: var(--ct-red-700);
+}
+
+.cancel:focus-visible,
+.confirm:focus-visible {
+  outline: 3px solid rgba(10, 75, 181, 0.4);
+  outline-offset: 2px;
+}
+
+.danger .cancel:focus-visible,
+.danger .confirm:focus-visible {
+  outline-color: rgba(227, 6, 19, 0.35);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 480px) {
+  .body {
+    padding: 18px 16px 14px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    padding: 12px 16px 16px;
+  }
+
+  .cancel,
+  .confirm {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .card {
+    animation: none;
+  }
+
+  .cancel,
+  .confirm {
+    transition: none;
+  }
+}
+
+@media print {
+  .overlay {
+    display: none;
+  }
+}
