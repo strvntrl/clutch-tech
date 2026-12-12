@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { roleLabel } from "@/lib/roles";
-import { useConfirm } from "./ConfirmDialog";
 import monitor from "./MonitorHeader.module.css";
 import styles from "./UserStatus.module.css";
 
@@ -22,18 +21,9 @@ export default function UserStatus({
 }) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
-  const { confirm, dialog } = useConfirm();
 
   async function handleLogout() {
     if (loggingOut) return;
-    const ok = await confirm({
-      title: "Keluar dari akun?",
-      message: `${user.fullName}, kamu akan keluar dari sesi ini. Untuk membuka area PMC lagi, kamu perlu login ulang.`,
-      confirmText: "Ya, logout",
-      cancelText: "Batal",
-      tone: "danger",
-    });
-    if (!ok) return;
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -59,7 +49,6 @@ export default function UserStatus({
       >
         {loggingOut ? "Keluar..." : "Logout"}
       </button>
-      {dialog}
     </div>
   );
 }

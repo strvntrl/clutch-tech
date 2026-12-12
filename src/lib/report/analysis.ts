@@ -61,25 +61,34 @@ function validPoints(chart: ChartPoint[]): { xs: number[]; ys: number[] } {
  * (Versi PHP memakai urutan terbaru-dulu sehingga arah tren terbalik.)
  */
 export function buildChart(rows: ReportRow[]): ChartPoint[] {
-  const byPeriode = new Map<string, { iot: number; actual: number; ng: number }>();
+  const byPeriode = new Map<string, { iot: number; actual: number; ng: number; target: number }>();
   for (const r of rows) {
-    const d = byPeriode.get(r.periode) ?? { iot: 0, actual: 0, ng: 0 };
+    const d = byPeriode.get(r.periode) ?? { iot: 0, actual: 0, ng: 0, target: 0 };
     d.iot += r.iot;
     d.actual += r.actual;
     d.ng += r.ng;
+    d.target += r.target;
     byPeriode.set(r.periode, d);
   }
 
   const points: ChartPoint[] = [...byPeriode.keys()].sort().map((periode) => {
     const d = byPeriode.get(periode)!;
+    // Pencapaian utama berbasis TARGET (sesuai KPI). Fallback ke IOT bila target
+    // tidak ada, supaya chart tetap informatif saat data IOT yang tersedia.
+    const ach =
+      d.target > 0
+        ? round((d.actual / d.target) * 100, 1)
+        : d.iot > 0
+          ? round((d.actual / d.iot) * 100, 1)
+          : null;
     return {
       periode,
       iot: d.iot,
       actual: d.actual,
       ng: d.ng,
+      target: d.target,
       ngRate: d.actual > 0 ? round((d.ng / d.actual) * 100, 2) : 0,
-      // periode tanpa data IOT: pencapaian tidak terdefinisi (bukan 0%), jangan ikut rata-rata & regresi
-      ach: d.iot > 0 ? round((d.actual / d.iot) * 100, 1) : null,
+      ach,
       regresi: null,
     };
   });
@@ -111,7 +120,7 @@ export function buildAnalysis(chart: ChartPoint[], kpi: ReportKpi): ReportAnalys
   const achTone = !hasAch ? "blue" : avgAch >= 100 ? "green" : avgAch >= 90 ? "yellow" : "red";
 
   const trendSentence: TextSegment[] = !hasAch
-    ? [{ text: "belum dapat dianalisis trennya karena tidak ada data IOT pada periode ini." }]
+    ? [{ text: "belum dapat dianalisis trennya karena belum ada data target/IOT pada periode ini." }]
     : trend === "Meningkat"
       ? [
           { text: "menunjukkan tren " },
@@ -169,8 +178,8 @@ export function buildAnalysis(chart: ChartPoint[], kpi: ReportKpi): ReportAnalys
   if (!hasAch) {
     recommendation =
       ngRate > 10
-        ? "Data IOT belum tersedia sehingga pencapaian tidak dapat dinilai, namun tingkat NG tergolong tinggi. Prioritaskan investigasi penyebab NG dan pastikan pengumpulan data IoT berjalan."
-        : "Data IOT belum tersedia pada periode ini. Pastikan pengumpulan data IoT berjalan agar pencapaian dan tren dapat dianalisis.";
+        ? "Data target/IOT belum tersedia sehingga pencapaian tidak dapat dinilai, namun tingkat NG tergolong tinggi. Prioritaskan investigasi penyebab NG dan pastikan data target atau IoT tercatat."
+        : "Data target/IOT belum tersedia pada periode ini. Pastikan data target terisi agar pencapaian dan tren dapat dianalisis.";
   } else if (lowAch && ngRate > 10) {
     recommendation =
       "Lakukan investigasi menyeluruh terhadap penyebab rendahnya pencapaian dan tingginya NG. Prioritaskan analisis 5-Why pada mesin dan operator dengan frekuensi masalah tertinggi.";
@@ -202,6 +211,7 @@ export function buildAnalysis(chart: ChartPoint[], kpi: ReportKpi): ReportAnalys
     recommendation,
     avgIot: n > 0 ? Math.round(avg(chart.map((p) => p.iot))) : 0,
     avgActual: n > 0 ? Math.round(avg(chart.map((p) => p.actual))) : 0,
+    avgTarget: n > 0 ? Math.round(avg(chart.map((p) => p.target))) : 0,
   };
 }
 

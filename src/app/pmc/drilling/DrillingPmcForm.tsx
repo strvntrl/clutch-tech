@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SHIFTS, getSystemShiftState, maxSelectableShift } from "@/lib/shift-ui";
 import PmcTitle from "@/components/PmcTitle";
 import NavBar from "@/components/NavBar";
-import { useConfirm } from "@/components/ConfirmDialog";
 import type { HeaderUser } from "@/components/UserStatus";
 import drillingLogo from "@/assets/logo-drilling.webp";
 import {
@@ -68,7 +67,6 @@ const PRINT_CSS = `
 }`;
 
 export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
-  const { confirm, dialog } = useConfirm();
   const initial = getSystemShiftState();
   const [date, setDate] = useState(initial.date);
   const [shift, setShift] = useState(initial.shift);
@@ -302,14 +300,7 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
       return;
     }
     const label = PMC_LEVELS.find((l) => l.level === level)?.label ?? level;
-    const ok = await confirm({
-      title: checked ? "Approve laporan?" : "Batalkan approval?",
-      message: `Laporan ${shift} tanggal ${date} akan ${checked ? "di-approve" : "dibatalkan approval-nya"} sebagai ${label}.`,
-      confirmText: checked ? "Ya, approve" : "Ya, batalkan",
-      cancelText: "Kembali",
-      tone: checked ? "primary" : "danger",
-    });
-    if (!ok) return;
+    if (!window.confirm(`${checked ? "Approve" : "Batalkan approval"} laporan ${shift} ${date} sebagai ${label}?`)) return;
 
     setSaving(true);
     setMessage(null);
@@ -339,25 +330,17 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
   // ------------------------------------------------------------------
   const sys = getSystemShiftState();
   const maxShift = maxSelectableShift(date);
-  const guard = async () =>
-    !dirty ||
-    (await confirm({
-      title: "Perubahan belum disimpan",
-      message: "Ada perubahan yang belum disimpan. Kalau kamu pindah sekarang, perubahan itu akan hilang.",
-      confirmText: "Tinggalkan",
-      cancelText: "Tetap di sini",
-      tone: "danger",
-    }));
+  const guard = () => !dirty || window.confirm("Ada perubahan yang belum disimpan. Tinggalkan?");
 
-  async function onDateChange(newDate: string) {
-    if (!newDate || !(await guard())) return;
+  function onDateChange(newDate: string) {
+    if (!newDate || !guard()) return;
     const max = maxSelectableShift(newDate);
     setDate(newDate);
     if (parseInt(shift.replace("Shift-", ""), 10) > max) setShift(`Shift-${max}`);
   }
 
-  async function onShiftChange(value: string) {
-    if (!(await guard())) return;
+  function onShiftChange(value: string) {
+    if (!guard()) return;
     setShift(value);
   }
 
@@ -397,7 +380,6 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
       }}
     >
       <style>{PRINT_CSS}</style>
-      {dialog}
       {user && (
         <NavBar
           fullName={user.fullName}

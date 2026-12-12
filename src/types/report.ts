@@ -56,8 +56,9 @@ export interface ChartPoint {
   iot: number;
   actual: number;
   ng: number;
+  target: number;
   ngRate: number; // ng / actual * 100
-  ach: number | null; // actual / iot * 100; null bila periode itu tidak punya data IOT
+  ach: number | null; // actual / target * 100; fallback ke iot bila target 0
   regresi: number | null; // garis regresi linear atas ach (null bila belum bisa dihitung)
 }
 
@@ -73,7 +74,7 @@ export interface TextSegment {
 }
 
 export interface ReportAnalysis {
-  hasAch: boolean; // false bila tidak ada satu pun periode yang punya data IOT
+  hasAch: boolean; // false bila tidak ada satu pun periode yang punya data target/IOT
   avgAch: number;
   trend: TrendLabel;
   slope: number;
@@ -86,6 +87,7 @@ export interface ReportAnalysis {
   recommendation: string;
   avgIot: number;
   avgActual: number;
+  avgTarget: number;
 }
 
 export function isReportError(x: unknown): x is { error: string } {

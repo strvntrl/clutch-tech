@@ -18,9 +18,12 @@ const label: React.CSSProperties = { display: "flex", flexDirection: "column", g
 
 export default function ReportView() {
   const today = jakartaToday();
+  // Default sampai 15 Des 2026 agar data Desember bisa ditinjau penuh (termasuk tanggal 15).
+  const defaultTo = today <= "2026-12-15" ? "2026-12-15" : today;
+  const defaultFrom = `${defaultTo.slice(0, 8)}01`;
   const [granularity, setGranularity] = useState<Granularity>("harian");
-  const [from, setFrom] = useState(`${today.slice(0, 8)}01`);
-  const [to, setTo] = useState(today);
+  const [from, setFrom] = useState(defaultFrom);
+  const [to, setTo] = useState(defaultTo);
   const [stages, setStages] = useState<ReportStageCode[]>([...REPORT_STAGE_CODES]);
 
   const [data, setData] = useState<ReportResponse | null>(null);
@@ -52,8 +55,8 @@ export default function ReportView() {
 
   // Muat laporan bawaan (bulan berjalan, semua seksi) saat halaman dibuka
   useEffect(() => {
-    load("harian", `${today.slice(0, 8)}01`, today, [...REPORT_STAGE_CODES]);
-  }, [load, today]);
+    load("harian", defaultFrom, defaultTo, [...REPORT_STAGE_CODES]);
+  }, [load, defaultFrom, defaultTo]);
 
   function toggleStage(code: ReportStageCode) {
     setStages((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));

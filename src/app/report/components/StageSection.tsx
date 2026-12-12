@@ -81,17 +81,26 @@ export default function StageSection({ section, from, to }: Props) {
         <Kpi label="ACHIEVEMENT (ACTUAL ÷ TARGET)" value={`${kpi.achievement}%`} color="#ea580c" />
       </div>
 
+      {!hasData && (
+        <div style={{ ...card, padding: 24, textAlign: "center", color: "#64748b" }}>
+          <div style={{ fontWeight: 700, color: "#334155", marginBottom: 6 }}>Belum ada data PMC pada periode ini</div>
+          <div style={{ fontSize: 13 }}>
+            Pastikan data sudah diinput di menu PMC untuk seksi <strong>{section.stage_name}</strong> pada rentang tanggal yang dipilih.
+          </div>
+        </div>
+      )}
+
       {hasData && (
         <div style={{ ...card, background: "#f8fafc", borderLeft: "5px solid #1e3a8a", lineHeight: 1.7, fontSize: 14 }}>
           <div style={{ fontWeight: 800, color: "#1e3a8a", marginBottom: 4 }}>Ringkasan Eksekutif</div>
           <p style={{ margin: "0 0 6px" }}>
             {a.hasAch ? (
               <>
-                Rata-rata pencapaian produksi (Actual ÷ IOT) pada periode ini sebesar{" "}
+                Rata-rata pencapaian produksi (Actual ÷ Target) pada periode ini sebesar{" "}
                 <strong style={{ color: TONE_COLOR[a.achTone] }}>{a.avgAch}%</strong> ({a.achStatus}),{" "}
               </>
             ) : (
-              <>Pencapaian produksi (Actual ÷ IOT) </>
+              <>Pencapaian produksi (Actual ÷ Target) </>
             )}
             <Sentence segments={a.trendSentence} /> <Sentence segments={a.ngSentence} />
           </p>
@@ -102,15 +111,15 @@ export default function StageSection({ section, from, to }: Props) {
       )}
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-        <Panel title="Tren Produksi" sub={hasData ? `Rata-rata IOT ${a.avgIot.toLocaleString("id-ID")} · Actual ${a.avgActual.toLocaleString("id-ID")} per periode` : undefined}>
+        <Panel title="Tren Produksi" sub={hasData ? `Rata-rata Actual ${a.avgActual.toLocaleString("id-ID")} · Target ${a.avgTarget.toLocaleString("id-ID")} per periode` : undefined}>
           <ProductionChart data={chart} />
         </Panel>
         <Panel title="Tren NG" sub={hasData ? `Total NG ${kpi.total_ng.toLocaleString("id-ID")} pcs · NG rate ${a.ngRate}%` : undefined}>
           <NgChart data={chart} />
         </Panel>
         <Panel
-          title="Pencapaian (Actual ÷ IOT)"
-          sub={hasData ? (a.hasAch ? `Rata-rata ${a.avgAch}% · tren ${a.trend.toLowerCase()}` : "Data IOT tidak tersedia pada periode ini") : undefined}
+          title="Pencapaian (Actual ÷ Target)"
+          sub={hasData ? (a.hasAch ? `Rata-rata ${a.avgAch}% · tren ${a.trend.toLowerCase()}` : "Data target belum tersedia pada periode ini") : undefined}
         >
           <AchievementChart data={chart} />
         </Panel>

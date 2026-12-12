@@ -90,7 +90,7 @@ async function drillingRows(p: ReportParams): Promise<ReportRow[]> {
      FROM (
        SELECT to_char(v.entry_date, $3::text) AS periode,
               COALESCE(m.machine_code, 'BOR ULANG') AS mesin,
-              REPLACE(sh.shift_code, 'SHIFT-', '') AS shift,
+              COALESCE(REPLACE(sh.shift_code, 'SHIFT-', ''), v.shift_id::text) AS shift,
               COALESCE(iot.cnt, 0) AS iot, v.actual, v.ng, v.target
        FROM (
          SELECT pe.entry_id, pe.entry_date, pe.shift_id, d.machine_id,
@@ -98,18 +98,18 @@ async function drillingRows(p: ReportParams): Promise<ReportRow[]> {
          FROM pmc_entry pe
          JOIN process_stage ps ON ps.stage_id = pe.stage_id AND ps.stage_code = 'DRILLING'
          JOIN pmc_entry_detail d ON d.entry_id = pe.entry_id
-         WHERE pe.entry_date BETWEEN $1::date AND $2::date AND d.is_checked
+         WHERE pe.entry_date BETWEEN $1::date AND $2::date
          GROUP BY pe.entry_id, pe.entry_date, pe.shift_id, d.machine_id
        ) v
-       JOIN shift sh ON sh.shift_id = v.shift_id
+       LEFT JOIN shift sh ON sh.shift_id = v.shift_id
        LEFT JOIN machine m ON m.machine_id = v.machine_id
        LEFT JOIN LATERAL (
          SELECT COUNT(*) AS cnt FROM machine_process_log l
          WHERE l.machine_id = v.machine_id
+           AND sh.shift_id IS NOT NULL
            AND l.event_time >= ${WINDOW_START}
            AND l.event_time <  ${WINDOW_END}
        ) iot ON TRUE
-       WHERE NOT (COALESCE(iot.cnt, 0) = 0 AND v.actual = 0 AND v.ng = 0)
      ) x
      GROUP BY x.periode, x.mesin, x.shift
      ORDER BY x.periode DESC, x.mesin, x.shift`,
@@ -125,27 +125,30 @@ async function hotpressRows(p: ReportParams): Promise<ReportRow[]> {
             SUM(x.ng)::int AS ng, SUM(x.target)::int AS target
      FROM (
        SELECT to_char(v.entry_date, $3::text) AS periode,
-              REPLACE(sh.shift_code, 'SHIFT-', '') AS shift,
+              COALESCE(REPLACE(sh.shift_code, 'SHIFT-', ''), v.shift_id::text) AS shift,
               COALESCE(iot.cnt, 0) AS iot, v.actual, v.ng, v.target
        FROM (
          SELECT pe.entry_id, pe.entry_date, pe.shift_id, COALESCE(pe.target_qty, 0) AS target,
-                SUM(d.baik) AS actual, SUM(d.rusak) AS ng
+                COALESCE(SUM(d.baik), 0)::int AS actual,
+                COALESCE(SUM(d.rusak), 0)::int AS ng,
+                COUNT(d.row_no)::int AS detail_count
          FROM pmc_entry pe
          JOIN process_stage ps ON ps.stage_id = pe.stage_id AND ps.stage_code = 'HOTPRESS'
-         JOIN pmc_hotpress_detail d ON d.entry_id = pe.entry_id
-         WHERE pe.entry_date BETWEEN $1::date AND $2::date AND d.is_checked
+         LEFT JOIN pmc_hotpress_detail d ON d.entry_id = pe.entry_id
+         WHERE pe.entry_date BETWEEN $1::date AND $2::date
          GROUP BY pe.entry_id, pe.entry_date, pe.shift_id, pe.target_qty
        ) v
-       JOIN shift sh ON sh.shift_id = v.shift_id
+       LEFT JOIN shift sh ON sh.shift_id = v.shift_id
        LEFT JOIN LATERAL (
          SELECT COUNT(*) AS cnt
          FROM machine_process_log l
          JOIN machine m ON m.machine_id = l.machine_id
          JOIN process_stage s2 ON s2.stage_id = m.stage_id AND s2.stage_code = 'HOTPRESS'
-         WHERE l.event_time >= ${WINDOW_START}
+         WHERE sh.shift_id IS NOT NULL
+           AND l.event_time >= ${WINDOW_START}
            AND l.event_time <  ${WINDOW_END}
        ) iot ON TRUE
-       WHERE NOT (COALESCE(iot.cnt, 0) = 0 AND v.actual = 0 AND v.ng = 0)
+       WHERE (v.detail_count > 0 OR v.target <> 0 OR COALESCE(iot.cnt, 0) <> 0)
      ) x
      GROUP BY x.periode, x.shift
      ORDER BY x.periode DESC, x.shift`,
@@ -164,7 +167,7 @@ async function drillingBreakdown(p: ReportParams): Promise<{ akar: BreakdownItem
        JOIN process_stage ps ON ps.stage_id = pe.stage_id AND ps.stage_code = 'DRILLING'
        JOIN pmc_entry_detail d ON d.entry_id = pe.entry_id
        WHERE pe.entry_date BETWEEN $1::date AND $2::date
-         AND d.is_checked AND d.keterangan IS NOT NULL AND d.keterangan <> ''
+         AND d.keterangan IS NOT NULL AND d.keterangan <> ''
      ) k
      LEFT JOIN machine m ON m.machine_id = k.machine_id`,
     [p.from, p.to]
