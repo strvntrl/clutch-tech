@@ -2,6 +2,7 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { IBM_Plex_Sans } from "next/font/google";
 import NavBar from "@/components/NavBar";
+import GuestAccessButton from "@/components/GuestAccessButton";
 import { getCurrentUser } from "@/lib/get-current-user";
 import drillingLogo from "@/assets/logo-drilling.webp";
 import hotpressLogo from "@/assets/logo-hotpress.webp";
@@ -84,6 +85,19 @@ export default async function PmcIndexPage() {
           <div>
             <h1 className={styles.heroTitle}>PMC</h1>
             <p className={styles.heroSub}>Laporan Produksi Harian</p>
+            {!user && (
+              <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                <GuestAccessButton nextPath="/pmc" />
+                <Link href="/login?redirect=%2Fpmc" style={{ fontSize: 13, color: "#1f4f91", fontWeight: 600 }}>
+                  Login untuk input/approve
+                </Link>
+              </div>
+            )}
+            {user?.role === "guest" && (
+              <p style={{ marginTop: 10, fontSize: 13, color: "#6b4f00", background: "#fff8e1", border: "1px solid #f2d98a", padding: "8px 10px", borderRadius: 8, maxWidth: 520 }}>
+                Anda masuk sebagai <strong>Tamu</strong> (mode lihat saja). Data dapat dilihat, tetapi tidak dapat diubah atau di-approve.
+              </p>
+            )}
           </div>
         </section>
 

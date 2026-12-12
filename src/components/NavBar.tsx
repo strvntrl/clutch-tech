@@ -70,7 +70,7 @@ export default function NavBar({ fullName, role, filters, extra, embedded = fals
 
   return (
     <header
-      className={`${plex.className} ${monitor.header} ${styles.bar} ${embedded ? styles.embedded : ""}`}
+      className={`${plex.className} ${monitor.header} ${styles.bar} ${embedded ? styles.embedded : ""} no-print`}
     >
       {/* Kiri: logo + filter tanggal */}
       <div className={monitor.left}>

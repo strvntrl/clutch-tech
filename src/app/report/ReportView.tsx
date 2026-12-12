@@ -5,6 +5,7 @@ import { GRANULARITIES, REPORT_STAGE_CODES, isReportError, type Granularity, typ
 import StageSection from "./components/StageSection";
 import PmcTitle from "@/components/PmcTitle";
 import pmcLogo from "@/assets/logo-pmc.webp";
+import { exportReportExcel } from "@/lib/report/export";
 
 const STAGE_LABEL: Record<ReportStageCode, string> = { DRILLING: "Drilling", HOTPRESS: "Hot Press" };
 
@@ -13,8 +14,20 @@ function jakartaToday(): string {
   return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-const field: React.CSSProperties = { padding: "7px 10px", borderRadius: 6, border: "1px solid #cbd5e1", fontSize: 14 };
+const field: React.CSSProperties = { padding: "9px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 14, background: "#fff" };
 const label: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 700, color: "#475569" };
+
+const btnBase: React.CSSProperties = {
+  padding: "10px 16px",
+  borderRadius: 8,
+  border: "1px solid #cbd5e1",
+  background: "#fff",
+  color: "#1e3a5f",
+  fontWeight: 700,
+  fontSize: 13,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+};
 
 export default function ReportView() {
   const today = jakartaToday();
@@ -29,6 +42,7 @@ export default function ReportView() {
   const [data, setData] = useState<ReportResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<"excel" | "pdf" | null>(null);
 
   const load = useCallback(async (g: Granularity, f: string, t: string, s: ReportStageCode[]) => {
     setLoading(true);
@@ -70,67 +84,145 @@ export default function ReportView() {
     load(granularity, from, to, stages);
   }
 
+  async function handleExportExcel() {
+    if (!data) return;
+    setExporting("excel");
+    try {
+      await exportReportExcel(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal export Excel");
+    } finally {
+      setExporting(null);
+    }
+  }
+
+  function handlePrint() {
+    const prev = document.title;
+    document.title = `Laporan Produksi ${from} sd ${to}`;
+    window.print();
+    setTimeout(() => { document.title = prev; }, 600);
+  }
+
+  const totalRows = data?.sections.reduce((n, s) => n + s.rows.length, 0) ?? 0;
+
   return (
-    <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 18, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
-      <header>
-        <PmcTitle title="Laporan Produksi" crumb="Laporan" logo={pmcLogo} />
+    <div className="report-page" style={{ padding: "20px 20px 40px", maxWidth: 1480, margin: "0 auto", display: "flex", flexDirection: "column", gap: 18, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
+      <style>{`
+        .report-page .no-print { }
+        @media print {
+          @page { size: A4 landscape; margin: 10mm; }
+          body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .no-print { display: none !important; }
+          .report-page { padding: 0 !important; max-width: none !important; gap: 10px !important; }
+          .report-card { box-shadow: none !important; border: 1px solid #d7dde5 !important; break-inside: avoid; }
+          .report-section { break-inside: avoid-page; page-break-inside: avoid; }
+          .report-chart-grid { break-inside: avoid; }
+        }
+        @media (max-width: 900px) {
+          .report-filter-grid { flex-direction: column; align-items: stretch !important; }
+          .report-actions { width: 100%; justify-content: stretch !important; }
+          .report-actions button { flex: 1; }
+        }
+      `}</style>
+
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+        <div>
+          <PmcTitle title="Laporan Produksi" crumb="Laporan" logo={pmcLogo} />
+          <p style={{ margin: "6px 0 0", color: "#64748b", fontSize: 13 }}>
+            Ringkasan output, achievement, NG, dan akar masalah per seksi.
+          </p>
+        </div>
+        <div className="no-print report-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={!data || loading || exporting !== null}
+            style={{ ...btnBase, background: !data || loading ? "#f1f5f9" : "#ecfdf5", borderColor: "#86efac", color: "#166534", opacity: !data || loading ? 0.7 : 1 }}
+            title="Download laporan sebagai file Excel (.xlsx)"
+          >
+            {exporting === "excel" ? "Menyiapkan Excel..." : "Download Excel"}
+          </button>
+          <button
+            type="button"
+            onClick={handlePrint}
+            disabled={!data || loading}
+            style={{ ...btnBase, background: !data || loading ? "#f1f5f9" : "#eff6ff", borderColor: "#93c5fd", color: "#1d4ed8", opacity: !data || loading ? 0.7 : 1 }}
+            title="Buka dialog cetak / simpan sebagai PDF"
+          >
+            Download PDF
+          </button>
+        </div>
       </header>
 
       <form
         onSubmit={onSubmit}
-        className="no-print"
-        style={{ background: "#fff", borderRadius: 10, padding: 16, boxShadow: "0 2px 6px rgba(0,0,0,0.08)", display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" }}
+        className="no-print report-card"
+        style={{ background: "#fff", borderRadius: 12, padding: 16, boxShadow: "0 2px 8px rgba(15,23,42,0.06)", border: "1px solid #e5eaf1" }}
       >
-        <label style={label}>
-          Granularitas
-          <select aria-label="Granularitas" value={granularity} onChange={(e) => setGranularity(e.target.value as Granularity)} style={field}>
-            {GRANULARITIES.map((g) => (
-              <option key={g.value} value={g.value}>
-                {g.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="report-filter-grid" style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <label style={label}>
+            Granularitas
+            <select aria-label="Granularitas" value={granularity} onChange={(e) => setGranularity(e.target.value as Granularity)} style={field}>
+              {GRANULARITIES.map((g) => (
+                <option key={g.value} value={g.value}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label style={label}>
-          Dari tanggal
-          <input type="date" aria-label="Dari tanggal" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} style={field} />
-        </label>
-        <label style={label}>
-          Sampai tanggal
-          <input type="date" aria-label="Sampai tanggal" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} style={field} />
-        </label>
+          <label style={label}>
+            Dari tanggal
+            <input type="date" aria-label="Dari tanggal" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} style={field} />
+          </label>
+          <label style={label}>
+            Sampai tanggal
+            <input type="date" aria-label="Sampai tanggal" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} style={field} />
+          </label>
 
-        <fieldset style={{ border: "none", padding: 0, margin: 0, ...label }}>
-          <legend style={{ padding: 0, marginBottom: 4 }}>Seksi</legend>
-          <div style={{ display: "flex", gap: 14, padding: "6px 0" }}>
-            {REPORT_STAGE_CODES.map((code) => (
-              <label key={code} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14, fontWeight: 600, color: "#1e293b" }}>
-                <input type="checkbox" checked={stages.includes(code)} onChange={() => toggleStage(code)} />
-                {STAGE_LABEL[code]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset style={{ border: "none", padding: 0, margin: 0, minWidth: 180, ...label }}>
+            <legend style={{ padding: 0, marginBottom: 4 }}>Seksi</legend>
+            <div style={{ display: "flex", gap: 14, padding: "8px 0", flexWrap: "wrap" }}>
+              {REPORT_STAGE_CODES.map((code) => (
+                <label key={code} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14, fontWeight: 600, color: "#1e293b", cursor: "pointer" }}>
+                  <input type="checkbox" checked={stages.includes(code)} onChange={() => toggleStage(code)} />
+                  {STAGE_LABEL[code]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ padding: "9px 26px", borderRadius: 8, border: "none", background: loading ? "#94a3b8" : "#1e3a8a", color: "#fff", fontWeight: 800, cursor: loading ? "wait" : "pointer" }}
-        >
-          {loading ? "MEMUAT..." : "TAMPILKAN"}
-        </button>
+          <button
+            type="submit"
+            disabled={loading}
+            style={{ padding: "10px 26px", borderRadius: 8, border: "none", background: loading ? "#94a3b8" : "#1e3a8a", color: "#fff", fontWeight: 800, cursor: loading ? "wait" : "pointer", minHeight: 42 }}
+          >
+            {loading ? "MEMUAT..." : "TAMPILKAN"}
+          </button>
+        </div>
       </form>
 
+      {data && !error && (
+        <div className="report-card" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "#475569", display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <span><strong>Periode:</strong> {data.date_from} s/d {data.date_to}</span>
+          <span>•</span>
+          <span><strong>Granularitas:</strong> {GRANULARITIES.find((g) => g.value === data.granularity)?.label ?? data.granularity}</span>
+          <span>•</span>
+          <span><strong>Total baris:</strong> {totalRows}</span>
+        </div>
+      )}
+
       {error && (
-        <div role="alert" style={{ background: "#fee2e2", color: "#b91c1c", padding: "10px 14px", borderRadius: 8, fontSize: 14 }}>
+        <div role="alert" style={{ background: "#fee2e2", color: "#b91c1c", padding: "10px 14px", borderRadius: 8, fontSize: 14, border: "1px solid #fecaca" }}>
           {error}
         </div>
       )}
 
-      <div style={{ opacity: loading ? 0.5 : 1, transition: "opacity .2s", display: "flex", flexDirection: "column", gap: 28 }}>
+      <div style={{ opacity: loading ? 0.5 : 1, transition: "opacity .2s", display: "flex", flexDirection: "column", gap: 24 }}>
         {data?.sections.map((s) => (
-          <StageSection key={s.stage_code} section={s} from={data.date_from} to={data.date_to} />
+          <div key={s.stage_code} className="report-section">
+            <StageSection section={s} from={data.date_from} to={data.date_to} />
+          </div>
         ))}
         {!data && !error && loading && <p style={{ color: "#64748b" }}>Memuat laporan...</p>}
       </div>

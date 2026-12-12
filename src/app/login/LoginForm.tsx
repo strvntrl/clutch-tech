@@ -60,6 +60,28 @@ export default function LoginForm() {
     }
   }
 
+  async function handleGuestLogin() {
+    if (loading) return;
+    setError(null);
+    setLoading(true);
+    let success = false;
+    try {
+      const res = await fetch("/api/auth/guest", { method: "POST" });
+      const json = await res.json();
+      if (!json.status) {
+        setError(json.error ?? "Gagal masuk sebagai tamu.");
+        return;
+      }
+      success = true;
+      router.push(redirectTo);
+      router.refresh();
+    } catch {
+      setError("Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");
+    } finally {
+      if (!success) setLoading(false);
+    }
+  }
+
   return (
     <div className={styles.page}>
       <section className={styles.brand}>
@@ -152,6 +174,18 @@ export default function LoginForm() {
             {loading && <span className={styles.spinner} aria-hidden="true" />}
             {loading ? "Memproses..." : "Masuk"}
           </button>
+
+          <div className={styles.divider}><span>atau</span></div>
+
+          <button
+            type="button"
+            className={styles.guestButton}
+            onClick={handleGuestLogin}
+            disabled={loading}
+          >
+            Masuk sebagai Tamu
+          </button>
+          <p className={styles.guestNote}>Akses tamu hanya untuk melihat data (tanpa bisa mengubah).</p>
 
           <p className={styles.help}>Lupa password? Hubungi admin sistem.</p>
         </form>

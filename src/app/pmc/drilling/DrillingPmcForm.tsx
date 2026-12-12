@@ -60,10 +60,24 @@ function inp(editable: boolean, invalid = false): React.CSSProperties {
 
 const PRINT_CSS = `
 @media print {
+  @page { size: A4 landscape; margin: 6mm; }
+  html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .no-print { display: none !important; }
-  body { background: #fff !important; }
-  input, select { border: none !important; background: transparent !important; appearance: none; }
-  table { font-size: 10px !important; }
+  .print-only-title { display: block !important; margin-bottom: 4px !important; }
+  .print-area { padding: 0 !important; gap: 6px !important; max-width: none !important; }
+  .print-card { box-shadow: none !important; border: 1px solid #999 !important; padding: 6px 8px !important; border-radius: 0 !important; }
+  .print-meta { margin-bottom: 4px !important; font-size: 10px !important; }
+  input:not([type="checkbox"]), select { border: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; padding: 1px 2px !important; font-size: 7.5px !important; height: auto !important; min-height: 0 !important; min-width: 0 !important; width: 100% !important; max-width: 100% !important; line-height: 1.2 !important; }
+  input[type="checkbox"] { width: 12px !important; height: 12px !important; }
+  .print-card, .print-card > div { overflow: visible !important; }
+  table { font-size: 7.5px !important; width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; table-layout: fixed !important; }
+  th, td { padding: 2px 1px !important; font-size: 7.5px !important; line-height: 1.2 !important; word-wrap: break-word !important; }
+  th { background: #e8eef7 !important; color: #000 !important; }
+  .print-approve { gap: 10px !important; font-size: 9px !important; }
+  .print-approve label { font-size: 9px !important; gap: 2px !important; }
+  .print-card h2 { font-size: 11px !important; margin: 0 0 4px !important; }
+  .print-stat-value { font-size: 16px !important; }
+  .print-stat div:first-child { font-size: 9px !important; }
 }`;
 
 export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
@@ -371,15 +385,22 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
 
   return (
     <div
+      className="print-area"
       style={{
         padding: 20,
         display: "flex",
         flexDirection: "column",
         gap: 16,
         fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        maxWidth: 1600,
+        margin: "0 auto",
       }}
     >
       <style>{PRINT_CSS}</style>
+      <div className="print-only-title" style={{ display: "none" }}>
+        <h1 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#0f2a5f" }}>PMC DRILLING</h1>
+        <p style={{ margin: "2px 0 0", fontSize: 10, color: "#444" }}>Tanggal: {date} | Shift: {shift}</p>
+      </div>
       {user && (
         <NavBar
           fullName={user.fullName}
@@ -401,6 +422,32 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
             ) : null
           }
         />
+      )}
+      {!user && (
+        <div className="no-print" style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center", background: "#f8fafc", border: "1px solid #d7e3f3", borderRadius: 10, padding: "10px 14px" }}>
+          <div>
+            <div style={{ fontWeight: 800, color: "#0f2a5f", fontSize: 18 }}>PMC DRILLING</div>
+            <div style={{ fontSize: 12, color: "#64748b" }}>Mode lihat saja tersedia untuk tamu.</div>
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+            <a href="/login?redirect=%2Fpmc%2Fdrilling" style={{ fontSize: 13, color: "#1f4f91", fontWeight: 700 }}>Login</a>
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await fetch("/api/auth/guest", { method: "POST" });
+                if (res.ok) window.location.reload();
+              }}
+              style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #93a7c8", background: "#fff", color: "#1f4f91", fontWeight: 700, cursor: "pointer" }}
+            >
+              Masuk sebagai Tamu
+            </button>
+          </div>
+        </div>
+      )}
+      {user?.role === "guest" && (
+        <div className="no-print" style={{ background: "#fff8e1", border: "1px solid #f2d98a", color: "#6b4f00", padding: "8px 12px", borderRadius: 8, fontSize: 12, fontWeight: 600 }}>
+          Mode tamu: Anda hanya dapat melihat data (tidak bisa mengubah atau approve).
+        </div>
       )}
       <datalist id="pmc-part-list">
         {suggestions.map((p) => (
@@ -449,11 +496,16 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
         </div>
       )}
 
-      <section style={card}>
+      <section className="print-card" style={{ ...card, border: "1px solid #e5eaf1" }}>
         {!form ? (
           <p style={{ color: "#888" }}>{loading ? "Memuat form..." : "Form tidak tersedia."}</p>
         ) : (
           <div style={{ overflowX: "auto" }}>
+            <div className="print-meta" style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8, fontSize: 12, color: "#475569", fontWeight: 600 }}>
+              <span>Tanggal: {date}</span>
+              <span>Shift: {shift}</span>
+              <span>Seksi: Drilling</span>
+            </div>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1180 }}>
               <thead>
                 <tr>
@@ -596,10 +648,15 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
           </span>
           <div style={{ display: "flex", gap: 10 }}>
             <button
-              onClick={() => window.print()}
-              style={{ padding: "9px 20px", borderRadius: 8, border: "1px solid #546e7a", background: "#fff", color: "#37474f", fontWeight: 700, cursor: "pointer" }}
+              onClick={() => {
+                const t = document.title;
+                document.title = `PMC Drilling ${date} ${shift}`;
+                window.print();
+                setTimeout(() => { document.title = t; }, 600);
+              }}
+              style={{ padding: "9px 20px", borderRadius: 8, border: "1px solid #2563eb", background: "#eff6ff", color: "#1d4ed8", fontWeight: 700, cursor: "pointer" }}
             >
-              CETAK
+              Download PDF
             </button>
             <button
               onClick={onSave}
@@ -621,7 +678,7 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
       </section>
 
       <section style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "stretch" }}>
-        <div style={{ ...card, flex: "2 1 420px" }}>
+        <div className="print-card" style={{ ...card, flex: "2 1 420px", border: "1px solid #e5eaf1" }}>
           <h2 style={{ fontSize: 14, margin: "0 0 12px", color: "#0d47a1" }}>REKAP SHIFT</h2>
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
             <Stat label="TOTAL TARGET" value={totalTarget} color="#4a148c" />
@@ -636,9 +693,9 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
           </p>
         </div>
 
-        <div style={{ ...card, flex: "1 1 320px" }}>
+        <div className="print-card" style={{ ...card, flex: "1 1 320px", border: "1px solid #e5eaf1" }}>
           <h2 style={{ fontSize: 14, margin: "0 0 12px", color: "#0d47a1" }}>APPROVAL</h2>
-          <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+          <div className="print-approve" style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
             {PMC_LEVELS.map(({ level, label }) => {
               const can = !!perms?.canApprove[level] && !saving;
               return (
@@ -667,9 +724,9 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
 
 function Stat({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
-    <div>
+    <div className="print-stat">
       <div style={{ fontSize: 11, color: "#78909c", fontWeight: 700 }}>{label}</div>
-      <div style={{ fontSize: 26, fontWeight: 800, color }}>{value}</div>
+      <div className="print-stat-value" style={{ fontSize: 26, fontWeight: 800, color }}>{value}</div>
     </div>
   );
 }

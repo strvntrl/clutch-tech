@@ -47,6 +47,16 @@ export async function requireUser(): Promise<AuthUser> {
   const session = await getCurrentUser();
   if (!session) throw new HttpError(401, "Belum login");
 
+  // Akses tamu: sesi lokal tanpa akun DB, hanya boleh melihat.
+  if (session.role === "guest") {
+    return {
+      userId: 0,
+      username: session.username || "guest",
+      fullName: session.fullName || "Tamu",
+      role: "guest",
+    };
+  }
+
   const rows = await dbSelect<{ username: string; full_name: string; role: string; is_active: boolean }>(
     `SELECT username, full_name, role, is_active FROM app_user WHERE user_id = $1`,
     [session.userId]
@@ -69,7 +79,9 @@ export function computePermissions(role: UserRole, win: ShiftWindow, now: number
   let canEdit = false;
   let reason: string | null = null;
 
-  if (!started) {
+  if (role === "guest") {
+    reason = "Mode tamu: hanya bisa melihat data (tidak bisa mengubah).";
+  } else if (!started) {
     reason = "Shift ini belum dimulai.";
   } else if (privileged) {
     canEdit = true;
@@ -82,7 +94,7 @@ export function computePermissions(role: UserRole, win: ShiftWindow, now: number
 
   const canApprove = {} as Record<PmcLevel, boolean>;
   (Object.keys(LEVEL_ROLE) as PmcLevel[]).forEach((lv) => {
-    canApprove[lv] = started && role === LEVEL_ROLE[lv];
+    canApprove[lv] = role !== "guest" && started && role === LEVEL_ROLE[lv];
   });
 
   return { started, canEdit, canEditLocked: privileged && started, canApprove, isLive, reason };

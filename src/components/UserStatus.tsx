@@ -21,6 +21,7 @@ export default function UserStatus({
 }) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -28,6 +29,7 @@ export default function UserStatus({
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      setConfirmOpen(false);
       router.push("/");
       router.refresh();
     }
@@ -44,11 +46,38 @@ export default function UserStatus({
       <button
         type="button"
         className={styles.logout}
-        onClick={handleLogout}
+        onClick={() => setConfirmOpen(true)}
         disabled={loggingOut}
       >
         {loggingOut ? "Keluar..." : "Logout"}
       </button>
+
+      {confirmOpen && (
+        <div className={styles.confirmOverlay} role="dialog" aria-modal="true" aria-label="Konfirmasi logout">
+          <div className={styles.confirmBox}>
+            <p className={styles.confirmTitle}>Konfirmasi Logout</p>
+            <p className={styles.confirmText}>Apakah Anda yakin ingin keluar dari akun ini?</p>
+            <div className={styles.confirmActions}>
+              <button
+                type="button"
+                className={styles.confirmCancel}
+                onClick={() => setConfirmOpen(false)}
+                disabled={loggingOut}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                className={styles.confirmOk}
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                {loggingOut ? "Keluar..." : "Ya, Logout"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

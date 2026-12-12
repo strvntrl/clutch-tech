@@ -35,9 +35,9 @@ function Sentence({ segments }: { segments: TextSegment[] }) {
 
 function Kpi({ label, value, color, unit }: { label: string; value: string | number; color: string; unit?: string }) {
   return (
-    <div style={{ flex: "1 1 150px", background: "#fff", borderRadius: 10, padding: "12px 16px", boxShadow: "0 2px 6px rgba(0,0,0,0.08)", borderTop: `4px solid ${color}` }}>
-      <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700 }}>{label}</div>
-      <div style={{ fontSize: 26, fontWeight: 800, color }}>
+    <div className="report-card" style={{ flex: "1 1 150px", minWidth: 140, background: "#fff", borderRadius: 10, padding: "12px 16px", boxShadow: "0 2px 6px rgba(0,0,0,0.08)", borderTop: `4px solid ${color}`, border: "1px solid #e7ebf2", borderTopColor: color }}>
+      <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 0.2 }}>{label}</div>
+      <div style={{ fontSize: 26, fontWeight: 800, color, lineHeight: 1.2 }}>
         {value}
         {unit && <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600 }}> {unit}</span>}
       </div>
@@ -47,7 +47,7 @@ function Kpi({ label, value, color, unit }: { label: string; value: string | num
 
 function Panel({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
-    <div style={{ ...card, flex: "1 1 460px", minWidth: 0 }}>
+    <div className="report-card" style={{ ...card, flex: "1 1 460px", minWidth: 0, border: "1px solid #e7ebf2" }}>
       <div style={{ marginBottom: 8 }}>
         <div style={{ fontSize: 14, fontWeight: 800, color: "#1e3a8a" }}>{title}</div>
         {sub && <div style={{ fontSize: 12, color: "#64748b" }}>{sub}</div>}
@@ -65,9 +65,9 @@ export default function StageSection({ section, from, to }: Props) {
   const hasBreakdown = section.akar.length > 0 || section.mesin.length > 0;
 
   return (
-    <section data-stage={section.stage_code} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", borderBottom: "3px solid #1e3a8a", paddingBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 20, color: "#1e3a8a" }}>{section.stage_name.toUpperCase()}</h2>
+    <section data-stage={section.stage_code} className="report-section" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", borderBottom: "3px solid #1e3a8a", paddingBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 22, color: "#1e3a8a", letterSpacing: 0.2 }}>{section.stage_name.toUpperCase()}</h2>
         <span style={{ fontSize: 13, color: "#64748b" }}>
           {from} s/d {to} · {rows.length} baris
         </span>
@@ -82,7 +82,7 @@ export default function StageSection({ section, from, to }: Props) {
       </div>
 
       {!hasData && (
-        <div style={{ ...card, padding: 24, textAlign: "center", color: "#64748b" }}>
+        <div className="report-card" style={{ ...card, padding: 24, textAlign: "center", color: "#64748b", border: "1px solid #e7ebf2" }}>
           <div style={{ fontWeight: 700, color: "#334155", marginBottom: 6 }}>Belum ada data PMC pada periode ini</div>
           <div style={{ fontSize: 13 }}>
             Pastikan data sudah diinput di menu PMC untuk seksi <strong>{section.stage_name}</strong> pada rentang tanggal yang dipilih.
@@ -91,7 +91,7 @@ export default function StageSection({ section, from, to }: Props) {
       )}
 
       {hasData && (
-        <div style={{ ...card, background: "#f8fafc", borderLeft: "5px solid #1e3a8a", lineHeight: 1.7, fontSize: 14 }}>
+        <div className="report-card" style={{ ...card, background: "#f8fafc", borderLeft: "5px solid #1e3a8a", lineHeight: 1.7, fontSize: 14, border: "1px solid #dbe6f5", borderLeftWidth: 5, borderLeftColor: "#1e3a8a" }}>
           <div style={{ fontWeight: 800, color: "#1e3a8a", marginBottom: 4 }}>Ringkasan Eksekutif</div>
           <p style={{ margin: "0 0 6px" }}>
             {a.hasAch ? (
@@ -110,7 +110,7 @@ export default function StageSection({ section, from, to }: Props) {
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+      <div className="report-chart-grid" style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <Panel title="Tren Produksi" sub={hasData ? `Rata-rata Actual ${a.avgActual.toLocaleString("id-ID")} · Target ${a.avgTarget.toLocaleString("id-ID")} per periode` : undefined}>
           <ProductionChart data={chart} />
         </Panel>
@@ -126,7 +126,7 @@ export default function StageSection({ section, from, to }: Props) {
       </div>
 
       {hasBreakdown && (
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+        <div className="report-chart-grid" style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
           <Panel title="Akar Masalah" sub="Jumlah kejadian per kategori keterangan">
             <BreakdownChart items={section.akar} color="#ea580c" emptyText="Tidak ada keterangan masalah." />
           </Panel>
@@ -136,7 +136,7 @@ export default function StageSection({ section, from, to }: Props) {
         </div>
       )}
 
-      <div style={card}>
+      <div className="report-card" style={{ ...card, border: "1px solid #e7ebf2" }}>
         <div style={{ fontSize: 14, fontWeight: 800, color: "#1e3a8a", marginBottom: 10 }}>Detail Laporan Produksi</div>
         <DetailTable rows={rows} />
       </div>
