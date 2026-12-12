@@ -108,15 +108,21 @@ export default function ReportView() {
   return (
     <div className="report-page" style={{ padding: "20px 20px 40px", maxWidth: 1480, margin: "0 auto", display: "flex", flexDirection: "column", gap: 18, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }}>
       <style>{`
-        .report-page .no-print { }
         @media print {
-          @page { size: A4 landscape; margin: 10mm; }
+          @page { size: A4 landscape; margin: 8mm; }
           body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .no-print { display: none !important; }
-          .report-page { padding: 0 !important; max-width: none !important; gap: 10px !important; }
-          .report-card { box-shadow: none !important; border: 1px solid #d7dde5 !important; break-inside: avoid; }
-          .report-section { break-inside: avoid-page; page-break-inside: avoid; }
-          .report-chart-grid { break-inside: avoid; }
+          .report-page { padding: 0 !important; max-width: none !important; gap: 6px !important; }
+          .report-page > header { gap: 6px !important; margin: 0 !important; padding: 0 !important; }
+          .report-card { box-shadow: none !important; border: 1px solid #d7dde5 !important; break-inside: avoid; padding: 8px 10px !important; }
+          .report-section { break-inside: avoid-page; page-break-inside: avoid; gap: 8px !important; }
+          .report-chart-grid { break-inside: avoid; gap: 8px !important; }
+          .report-page h2 { margin: 0 !important; }
+          .report-page .recharts-responsive-container { height: 160px !important; max-height: 160px !important; }
+          .report-page .recharts-wrapper { font-size: 10px !important; }
+          .report-kpi-value { font-size: 18px !important; }
+          .report-page table th, .report-page table td { padding: 4px 6px !important; font-size: 10px !important; }
+          .report-page p { margin: 2px 0 !important; }
         }
         @media (max-width: 900px) {
           .report-filter-grid { flex-direction: column; align-items: stretch !important; }

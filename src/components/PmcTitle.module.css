@@ -62,3 +62,19 @@
     font-size: 18px;
   }
 }
+
+@media print {
+  .logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .title {
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .wrap {
+    gap: 8px;
+  }
+}

@@ -1,6 +1,15 @@
+.group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
 .userBox {
   align-items: center;
   cursor: default;
+  min-width: 0;
 }
 
 .userBox:hover {
@@ -45,6 +54,30 @@
 .logout:disabled {
   cursor: progress;
   opacity: 0.7;
+}
+
+@media (max-width: 700px) {
+  .userName {
+    max-width: 150px;
+    font-size: 13px;
+  }
+
+  .logout {
+    height: 42px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .group {
+    gap: 8px;
+  }
+
+  .userName {
+    max-width: 120px;
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

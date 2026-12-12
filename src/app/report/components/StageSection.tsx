@@ -37,7 +37,7 @@ function Kpi({ label, value, color, unit }: { label: string; value: string | num
   return (
     <div className="report-card" style={{ flex: "1 1 150px", minWidth: 140, background: "#fff", borderRadius: 10, padding: "12px 16px", boxShadow: "0 2px 6px rgba(0,0,0,0.08)", borderTop: `4px solid ${color}`, border: "1px solid #e7ebf2", borderTopColor: color }}>
       <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 0.2 }}>{label}</div>
-      <div style={{ fontSize: 26, fontWeight: 800, color, lineHeight: 1.2 }}>
+      <div className="report-kpi-value" style={{ fontSize: 26, fontWeight: 800, color, lineHeight: 1.2 }}>
         {value}
         {unit && <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600 }}> {unit}</span>}
       </div>

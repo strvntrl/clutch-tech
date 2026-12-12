@@ -233,6 +233,57 @@
   }
 }
 
+/* ---------- Tablet / layar sedang: kontrol jadi baris sendiri ---------- */
+@media (max-width: 1100px) {
+  .header {
+    gap: 10px 14px;
+  }
+
+  .left {
+    order: 1;
+    flex: 1 1 auto;
+  }
+
+  .right {
+    order: 2;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .center {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .left {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .right {
+    gap: 8px;
+  }
+
+  .title {
+    padding: 8px 16px;
+    font-size: 15px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .titleRow {
+    gap: 10px;
+  }
+}
+
 @media (max-width: 520px) {
   .header {
     padding: 8px 10px;
@@ -244,8 +295,39 @@
   }
 
   .title {
-    padding: 8px 16px;
-    font-size: 14px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .pmc {
+    height: 42px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .time {
+    font-size: 18px;
+  }
+
+  .timeBox {
+    min-width: 96px;
+  }
+
+  .select {
+    max-width: 160px;
+    font-size: 11px;
+  }
+
+  .box {
+    padding: 4px 8px 5px;
+  }
+
+  .boxLabel {
+    font-size: 8px;
+  }
+
+  .dateInput {
+    font-size: 12px;
   }
 
   .right {
