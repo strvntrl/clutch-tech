@@ -258,7 +258,10 @@ export async function GET(request: NextRequest) {
         if (t > lastEvent) lastEvent = t;
       }
 
-      machineState[mc] = now - lastEvent > BREAKDOWN_AFTER_SEC ? "BREAKDOWN" : "RUNNING";
+      // Untuk shift yang sudah lewat, pakai batas akhir shift (bukan jam sekarang)
+      // agar status tidak selalu BREAKDOWN saat melihat data historis.
+      const effectiveNow = Math.max(shift.startEpoch, Math.min(now, shift.endEpoch));
+      machineState[mc] = effectiveNow - lastEvent > BREAKDOWN_AFTER_SEC ? "BREAKDOWN" : "RUNNING";
 
       for (const s of sessions.values()) {
         s.events.sort((a, b) => a - b);
