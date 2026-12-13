@@ -201,6 +201,7 @@
   .hero {
     padding: 16px 16px 16px 24px;
     gap: 14px;
+    flex-wrap: wrap;
   }
 
   .heroBadge {

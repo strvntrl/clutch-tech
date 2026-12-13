@@ -23,7 +23,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<"login" | "guest" | null>(null);
 
   const uid = useId();
   const usernameId = `${uid}-username`;
@@ -35,7 +35,7 @@ export default function LoginForm() {
     if (loading) return;
 
     setError(null);
-    setLoading(true);
+    setLoading("login");
 
     let success = false;
     try {
@@ -56,14 +56,14 @@ export default function LoginForm() {
       setError("Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");
     } finally {
       // Saat berhasil, tombol tetap nonaktif sampai halaman berpindah (cegah klik ganda).
-      if (!success) setLoading(false);
+      if (!success) setLoading(null);
     }
   }
 
   async function handleGuestLogin() {
     if (loading) return;
     setError(null);
-    setLoading(true);
+    setLoading("guest");
     let success = false;
     try {
       const res = await fetch("/api/auth/guest", { method: "POST" });
@@ -78,7 +78,7 @@ export default function LoginForm() {
     } catch {
       setError("Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");
     } finally {
-      if (!success) setLoading(false);
+      if (!success) setLoading(null);
     }
   }
 
@@ -170,9 +170,9 @@ export default function LoginForm() {
             )}
           </div>
 
-          <button type="submit" className={styles.submit} disabled={loading}>
-            {loading && <span className={styles.spinner} aria-hidden="true" />}
-            {loading ? "Memproses..." : "Masuk"}
+          <button type="submit" className={styles.submit} disabled={loading !== null}>
+            {loading === "login" && <span className={styles.spinner} aria-hidden="true" />}
+            {loading === "login" ? "Memproses..." : "Masuk"}
           </button>
 
           <div className={styles.divider}><span>atau</span></div>
@@ -181,9 +181,9 @@ export default function LoginForm() {
             type="button"
             className={styles.guestButton}
             onClick={handleGuestLogin}
-            disabled={loading}
+            disabled={loading !== null}
           >
-            Masuk sebagai Tamu
+            {loading === "guest" ? "Memuat..." : "Masuk sebagai Tamu"}
           </button>
           <p className={styles.guestNote}>Akses tamu hanya untuk melihat data (tanpa bisa mengubah).</p>
 

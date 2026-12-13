@@ -106,7 +106,7 @@ export default function DrillingPmcForm({ user }: { user: HeaderUser | null }) {
     try {
       const res = await fetch(`/api/pmc/drilling?date=${d}&shift=${s}`);
       if (res.status === 401) {
-        window.location.href = "/login?redirect=/pmc/drilling";
+        setMessage({ kind: "err", text: "Silakan login atau masuk sebagai tamu untuk melihat data." });
         return;
       }
       const json = await res.json();

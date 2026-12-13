@@ -29,7 +29,7 @@ const btnBase: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-export default function ReportView() {
+export default function ReportView({ initialAuthed = true }: { initialAuthed?: boolean }) {
   const today = jakartaToday();
   // Default sampai 15 Des 2026 agar data Desember bisa ditinjau penuh (termasuk tanggal 15).
   const defaultTo = today <= "2026-12-15" ? "2026-12-15" : today;
@@ -51,7 +51,8 @@ export default function ReportView() {
       const qs = new URLSearchParams({ granularity: g, from: f, to: t, stages: s.join(",") });
       const res = await fetch(`/api/report?${qs.toString()}`);
       if (res.status === 401) {
-        window.location.href = "/login?redirect=/report";
+        setError("Sesi belum login / sudah berakhir. Silakan login atau masuk sebagai tamu untuk melihat laporan.");
+        setData(null);
         return;
       }
       const json = await res.json();
@@ -69,8 +70,12 @@ export default function ReportView() {
 
   // Muat laporan bawaan (bulan berjalan, semua seksi) saat halaman dibuka
   useEffect(() => {
+    if (!initialAuthed) {
+      // Banner di halaman sudah menampilkan CTA login/tamu.
+      return;
+    }
     load("harian", defaultFrom, defaultTo, [...REPORT_STAGE_CODES]);
-  }, [load, defaultFrom, defaultTo]);
+  }, [load, defaultFrom, defaultTo, initialAuthed]);
 
   function toggleStage(code: ReportStageCode) {
     setStages((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));

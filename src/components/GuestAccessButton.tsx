@@ -1,10 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function GuestAccessButton({ nextPath = "/pmc", className }: { nextPath?: string; className?: string }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleGuest() {
@@ -15,8 +13,7 @@ export default function GuestAccessButton({ nextPath = "/pmc", className }: { ne
         setLoading(false);
         return;
       }
-      router.push(nextPath);
-      router.refresh();
+      window.location.assign(nextPath);
     } catch {
       setLoading(false);
     }

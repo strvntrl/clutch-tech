@@ -95,7 +95,7 @@ export default function HotpressPmcForm({ user }: { user: HeaderUser | null }) {
     try {
       const res = await fetch(`/api/pmc/hotpress?date=${d}&shift=${s}`);
       if (res.status === 401) {
-        window.location.href = "/login?redirect=/pmc/hotpress";
+        setMessage({ kind: "err", text: "Silakan login atau masuk sebagai tamu untuk melihat data." });
         return;
       }
       const json = await res.json();

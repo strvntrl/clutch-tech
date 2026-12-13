@@ -26,14 +26,14 @@ export async function proxy(request: NextRequest) {
 
   if (session) return NextResponse.next();
 
-  // API PMC tanpa sesi -> 401 JSON; halaman PMC -> redirect ke login
+  // API PMC/report tanpa sesi -> 401 JSON
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ status: false, error: "Belum login" }, { status: 401 });
   }
 
-  const loginUrl = new URL("/login", request.url);
-  loginUrl.searchParams.set("redirect", pathname);
-  return NextResponse.redirect(loginUrl);
+  // Halaman PMC/report tanpa sesi: biarkan tampil agar tombol "Masuk sebagai Tamu"
+  // bisa digunakan. Data tetap terlindungi karena API tetap membutuhkan sesi.
+  return NextResponse.next();
 }
 
 export const config = {
