@@ -256,7 +256,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .header {
     padding: 10px 12px;
     gap: 10px;
@@ -269,7 +269,45 @@
   }
 
   .right {
+    order: 2;
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .right > * {
+    min-width: 0;
+  }
+
+  /* Shift/select row spans full width when there are 4 items (link,time,shift,user) */
+  .right > :nth-child(3):not(:last-child) {
+    grid-column: 1 / -1;
+  }
+
+  /* User/status row spans full width */
+  .right > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .right > .pmc,
+  .right > a.pmc {
+    width: 100%;
+  }
+
+  .right > .timeBox {
+    width: 100%;
+  }
+
+  .right > .box {
+    width: 100%;
+  }
+
+  .right > .box .select {
+    max-width: none;
+    width: 100%;
   }
 
   .title {
@@ -331,7 +369,7 @@
   }
 
   .right {
-    justify-content: flex-start;
+    gap: 8px;
   }
 }
 

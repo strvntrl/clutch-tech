@@ -56,7 +56,12 @@
   opacity: 0.7;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
+  .group {
+    justify-content: space-between;
+    width: 100%;
+  }
+
   .userName {
     max-width: 150px;
     font-size: 13px;
